@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polityka handlowa — symulacja decyzji</title>
+<style>
+:root{--ink:#17243a;--muted:#607086;--paper:#f4f6fa;--card:#fff;--line:#dce3ed;--navy:#20395b;--blue:#2768a8;--teal:#147a73;--gold:#bd7914;--red:#b84545;--green:#28794b;--shadow:0 12px 30px rgba(27,48,78,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.48 system-ui,-apple-system,"Segoe UI",sans-serif}button{font:inherit}
+header{background:linear-gradient(120deg,#172e4d,#2b5780);color:#fff;padding:22px max(20px,calc((100vw - 1100px)/2));}
+.brand{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}.headrow{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-top:8px}h1{font-size:clamp(23px,4vw,34px);line-height:1.15;margin:0}.subtitle{margin:8px 0 0;color:#d9e7f6;max-width:680px}.pill{border:1px solid #ffffff55;border-radius:99px;padding:6px 11px;font-size:12px;white-space:nowrap}
+main{max-width:1100px;margin:22px auto;padding:0 18px 50px}.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.85fr);gap:18px;align-items:start}.panel,.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.panel{padding:21px}.side{display:grid;gap:14px}.side .panel{padding:17px}
+h2{font-size:21px;margin:0 0 10px}h3{font-size:15px;margin:0 0 10px}.muted{color:var(--muted)}.small{font-size:13px}.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}.intro{max-width:760px}.rulebox{background:#eff5fb;border-left:4px solid var(--blue);padding:12px 14px;border-radius:8px;margin:15px 0}.start-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.country-card{border:1px solid var(--line);border-radius:13px;padding:14px;background:#fbfcfe}.country-card b{display:block;margin-bottom:4px}.startbtn,.primary,.secondary,.choice{border:0;cursor:pointer;transition:.15s ease}.primary,.startbtn{background:var(--blue);color:#fff;border-radius:10px;padding:12px 16px;font-weight:700}.primary:hover,.startbtn:hover{background:#1d548c;transform:translateY(-1px)}.secondary{background:#edf1f6;color:var(--ink);border-radius:9px;padding:10px 14px;font-weight:650}.secondary:hover{background:#dfe7f0}.btnrow{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}
+.progress{display:flex;gap:5px;margin:13px 0 18px}.progress span{height:6px;flex:1;background:#e4e9f0;border-radius:9px}.progress span.done{background:var(--teal)}.progress span.active{background:var(--blue)}.history-download{width:100%;margin-top:12px}.credits{border-top:1px solid var(--line);margin-top:18px;padding:14px 0 0;text-align:center;font-size:12px;color:var(--muted)}.event{border-radius:12px;background:#f0f5fa;padding:15px;margin:12px 0 17px}.event strong{display:block;font-size:17px;margin-bottom:4px}.turn{display:inline-flex;align-items:center;gap:8px;background:#e9f3fb;color:#215b8a;border-radius:99px;padding:6px 11px;font-weight:700;font-size:13px}.choices{display:grid;gap:10px}.choice{text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 14px;color:var(--ink)}.choice:hover{border-color:#6b9dc9;box-shadow:0 4px 14px #1e52721a;transform:translateY(-1px)}.choice strong{display:block;margin-bottom:3px}.choice .desc{font-size:13px;color:var(--muted)}.tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 7px;border-radius:99px;background:#eef2f6;color:#4a5b70;margin:0 0 6px}.tag.ok{background:#e8f4ec;color:#28794b}.tag.warn{background:#fff2da;color:#8b5b13}.tag.risk{background:#fce8e7;color:#9e3b3b}
+.stats{display:grid;gap:12px}.country-stats{border:1px solid var(--line);border-radius:12px;padding:12px}.stat-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px}.stat-head b{font-size:14px}.stat{display:grid;grid-template-columns:1fr 34px;gap:8px;align-items:center;margin:7px 0;font-size:12px;color:var(--muted)}.bar{height:7px;background:#e9edf3;border-radius:9px;overflow:hidden;margin-top:3px}.fill{height:100%;background:var(--teal);border-radius:9px;transition:width .35s}.value{text-align:right;font-size:13px;font-weight:750;color:var(--ink)}.tension{border:1px solid #f0d7b3;background:#fff8ed;border-radius:12px;padding:11px 12px}.tension-head{display:flex;justify-content:space-between;font-size:13px;font-weight:700}.tension .fill{background:var(--gold)}
+.feedback{border:1px solid #b9daca;background:#f1faf4;border-radius:13px;padding:15px;margin-top:16px}.feedback h3{color:#246341}.impact-list{margin:9px 0 0;padding-left:19px}.impact-list li{margin:3px 0}.log{display:grid;gap:8px;max-height:430px;overflow:auto}.log-item{border-left:3px solid #9ab5cc;background:#f7f9fc;padding:9px 10px;border-radius:0 8px 8px 0;font-size:12px}.log-item b{display:block;font-size:12px;margin-bottom:2px}.risk-note{margin-top:11px;padding:10px 11px;border-radius:9px;background:#fff5e3;color:#76501c;font-size:12px}.footnote{font-size:12px;color:var(--muted);margin-top:14px}.endgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.endcard{background:#f7f9fc;border:1px solid var(--line);border-radius:12px;padding:13px}.hidden{display:none!important}.roundlabel{color:var(--muted);font-size:13px;font-weight:650}.turn-note{font-size:12px;color:var(--muted);margin:7px 0 12px}
+.handoff{background:#fffaf0;border:1px solid #ead3a6;border-left:5px solid #c48624;border-radius:12px;padding:14px 15px;margin:12px 0 16px}.handoff .handoff-title{font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:800;color:#8b5b13;margin-bottom:5px}.handoff strong{display:block;font-size:16px;margin-bottom:5px}.handoff p{margin:5px 0 9px;color:#42536a;font-size:13px}.handoff-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.handoff-box{background:#fff;border:1px solid #eee3cf;border-radius:9px;padding:9px 10px;font-size:12px}.handoff-box b{display:block;margin-bottom:4px}.handoff-box ul{padding-left:17px;margin:4px 0 0}.handoff-box li{margin:2px 0}.handoff-start{background:#eff5fb;border-color:#cdddea;border-left-color:#2768a8}.handoff-start .handoff-title{color:#2768a8}
+.handoff{background:#eaf3fb;border:2px solid #78a8d1;border-left:7px solid #2768a8;border-radius:13px;padding:15px 16px;margin:12px 0 16px;box-shadow:0 5px 16px rgba(39,104,168,.10)}.handoff .handoff-title{font-size:12px;text-transform:uppercase;letter-spacing:.07em;font-weight:850;color:#205d91;margin-bottom:6px}.handoff strong{display:block;font-size:17px;line-height:1.3;margin-bottom:5px}.handoff p{margin:5px 0 10px;color:#334a63;font-size:14px}.handoff-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.handoff-box{background:#fff;border:1px solid #d5e2ef;border-radius:9px;padding:10px 11px;font-size:13px}.handoff-box b{display:block;margin-bottom:4px}.handoff-box ul{padding-left:17px;margin:4px 0 0}.handoff-box li{margin:3px 0}.handoff-start{background:#eff5fb;border-color:#78a8d1;border-left-color:#2768a8}.handoff-start .handoff-title{color:#2768a8}.phone-state{display:inline-block;margin-bottom:8px;padding:5px 9px;border-radius:99px;background:#dcebf8;color:#1c5d91;font-size:12px;font-weight:800}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}.side .panel:first-child{grid-row:span 2}}
+@media(max-width:540px){.handoff-grid{grid-template-columns:1fr}header{padding:18px}.headrow{display:block}.pill{display:inline-block;margin-top:12px}.start-grid,.endgrid,.side{grid-template-columns:1fr}.panel{padding:16px}main{padding:0 12px 32px;margin-top:13px}.side .panel:first-child{grid-row:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">MSG · aktywność do wykładu 9</div>
+  <div class="headrow"><div><h1>Polityka handlowa: decyzja za decyzją</h1><p class="subtitle">Dwukrajowa symulacja o naciskach krajowych, regułach handlu i skutkach decyzji partnera.</p></div><span class="pill">Scenariusz stalowy · Prototyp 12 · 9 grudnia 2026 r.</span></div>
+</header>
+<main>
+  <div id="start" class="layout">
+    <section class="panel intro">
+      <div class="eyebrow">Scenariusz: spór o stal</div>
+      <h2>Jak daleko sięgnie ochrona rynku?</h2>
+      <p class="muted">Kraj A jest dużym importerem stali. Jego producenci domagają się ochrony przed konkurencją z kraju B, który eksportuje stal i chce zachować dostęp do rynku A.</p>
+      <div class="start-grid">
+        <div class="country-card"><b>Kraj A · duży importer</b><span class="small muted">Presja producentów stali, odbiorców przemysłowych i konsumentów.</span></div>
+        <div class="country-card"><b>Kraj B · mniejszy eksporter</b><span class="small muted">Zależność eksporterów od rynku A, możliwość negocjacji i poszukiwania innych rynków.</span></div>
+      </div>
+      <div class="rulebox"><b>Jak grać</b><br><span class="small">Gracie jednym telefonem przez sześć rund. Po każdej decyzji przeczytajcie jej skutki. Ekran wskaże kraj, który podejmuje następny ruch.</span></div>
+      <p class="small muted">Wskaźniki są uproszczonym modelem do dyskusji; wyższa wartość oznacza korzystniejszą sytuację. Zestawy wskaźników odzwierciedlają różne role A i B. Gra pokazuje kompromisy, nie wskazuje jednej najlepszej polityki.</p>
+      <button class="startbtn" id="startBtn">Rozpocznij symulację</button>
+    </section>
+    <aside class="side">
+      <section class="panel"><h3>Co będzie śledzone?</h3><div class="small muted">A: producenci, warunki zaopatrzenia i budżet · B: producenci, budżet i dostęp do rynku A · napięcie handlowe.</div></section>
+      <section class="panel"><h3>Powiązanie z wykładami</h3><div class="small muted">Instrumenty polityki handlowej, reguły WTO, duży i mały kraj oraz krajowe i zewnętrzne czynniki decyzji.</div></section>
+    </aside>
+  </div>
+
+  <div id="game" class="layout hidden">
+    <section class="panel">
+      <div class="eyebrow" id="roundEyebrow">Etap 1 z 6</div>
+      <div class="progress" id="progress"></div>
+      <div id="handoff" class="handoff"></div>
+      <div class="roundlabel" id="roundLabel"></div>
+      <div class="event" id="event"></div>
+      <div class="rulebox small" id="policyState"></div>
+      <div class="turn" id="turn"></div>
+      <div class="turn-note" id="turnNote"></div>
+      <h2 id="question">Wybierz działanie kraju</h2>
+      <div class="choices" id="choices"></div>
+      <div id="feedback" class="feedback hidden"></div>
+      <div class="btnrow"><button id="continueBtn" class="primary hidden">Przejdź dalej</button></div>
+      <div class="risk-note" id="legalNote"></div>
+    </section>
+    <aside class="side">
+      <section class="panel"><h3>Sytuacja obu krajów</h3><div class="stats" id="stats"></div><div class="tension" id="tensionBox"></div></section>
+      <section class="panel"><h3>Historia decyzji</h3><div class="log" id="log"><p class="small muted">Wybory pojawią się tutaj po rozpoczęciu gry.</p></div></section>
+    </aside>
+  </div>
+  <div id="end" class="layout hidden">
+    <section class="panel">
+      <div class="eyebrow">Koniec symulacji</div><h2>Bilans decyzji</h2>
+      <p id="endingText" class="muted"></p>
+      <div class="endgrid" id="endStats"></div>
+      <div class="rulebox"><b>Do omówienia</b><br><span id="debrief" class="small"></span></div>
+      <button class="primary" id="restartBtn">Rozegraj ponownie</button>
+    </section>
+    <aside class="panel"><h3>Pełna historia</h3><div class="log" id="endLog"></div><button class="secondary history-download" id="downloadBtn">Pobierz pełną historię (.txt)</button><p class="small muted">Plik tekstowy możesz otworzyć na telefonie w aplikacji plików lub notatek.</p></aside>
+  </div>
+  <p class="footnote">Wersja demonstracyjna: skutki są stylizowane, wskaźniki krajowe mają skalę 1–5 (wyżej = korzystniej), a napięcie działa odwrotnie. Scenariusz przyjmuje przesłanki zastosowania środka ochronnego. Zmiany wskaźników mają charakter umowny.</p>
+<footer class="credits">Scenariusz stalowy · Przygotowała: Aleksandra Nacewska-Twardowska · Uniwersytet Łódzki · Katedra Biznesu i Handlu Międzynarodowego · Instytut Gospodarki Międzynarodowej · 9 grudnia 2026 r.</footer>
+</main>
+<script>
+
+
+const rounds=[
+ {title:"Presja producentów w A",event:"Producenci stali w A domagają się ochrony przed konkurencją z B.",first:"A"},
+ {title:"Presja eksporterów w B",event:"Eksporterzy w B odczuwają skutki polityki A.",first:"B"},
+ {title:"Spowolnienie gospodarcze",event:"Popyt na stal słabnie. Uwzględnijcie to przy wyborze polityki. W tej rundzie wskaźniki zmieniają się dopiero po decyzjach krajów.",first:"A"},
+ {title:"Wzrost importu i szkoda dla producentów",event:"W tej rundzie scenariusz zakłada wzrost importu i szkodę dla producentów A. Dane B uzupełniają ocenę rynku. Wprowadzenie czasowego środka wymaga decyzji A.",first:"B"},
+ {title:"Rozmowy lub dalszy etap sporu",event:"Kraje mogą zmienić warunki handlu, wykonać zobowiązania lub kontynuować otwartą sprawę WTO. Uwzględnijcie decyzję partnera i aktualne uzgodnienia.",first:"B"},
+ {title:"Decyzje długofalowe",event:"Kraje wybierają przyszły kierunek polityki handlowej i oceniają skutki dotychczasowych decyzji.",first:"A"}
+];
+const labels={aP:"Producenci A",aC:"Warunki zaopatrzenia odbiorców A",aF:"Przestrzeń budżetowa A",bP:"Producenci B",bF:"Przestrzeń budżetowa B",bM:"Dostęp eksporterów B do rynku A",t:"Napięcie handlowe"};
+const tensionNames=["","Współpraca","Tarcia","Spór","Eskalacja","Ostry konflikt"];
+
+
+let state, stage, actor, stageMoves, log, pendingTransition, offeredChoices = [];
+
+function fresh() {
+  return {
+    aP: 2, aC: 4, aF: 4, bP: 4, bF: 4, bM: 4, t: 2,
+    tariffA: 5, boundA: 10, supportA: false, supportB: false,
+    priceCutB: false, focusedB: false, redirectB: false, diversifiedA: false,
+    safeguardActive: false, importDataSubmitted: false, pendingInfoRequest: null,
+    offer: null, supply: null, tariffDeal: null, review: null,
+    caseStage: "none", caseMeasure: null, caseRounds: 0, panelStep: 0,
+    panelPosition: "", resumeInvited: false, caseOutcome: "", closedTariff: null, closedSafeguard: false
+  };
+}
+state = fresh();
+const other = country => country === "A" ? "B" : "A";
+const measureName = measure => measure === "safeguard" ? "czasowy środek ochronny" : "cło A na stal";
+function cap(x) { return Math.max(1, Math.min(5, x)); }
+function action(id, title, tag, type, desc, why, delta = {}, apply = () => {}, legal = "") {
+  return {id, title, tag, type, desc, why, delta, apply, legal};
+}
+function tariffDelta(target) {
+  const up = Math.sign(target - state.tariffA);
+  return up ? {aP: up, aC: -up, bP: -up, bM: -up, t: up} : {};
+}
+function setTariff(s, target) {
+  if (s.tariffA !== target) s.closedTariff = null;
+  s.tariffA = target;
+  if (s.tariffDeal && target <= s.tariffDeal.target) s.tariffDeal.pending = false;
+}
+function tariffOption(target, title) {
+  const down = target < state.tariffA;
+  const breaks = !down && state.tariffDeal && target > state.tariffDeal.target;
+  const description = "Stawka A zmieni się z " + state.tariffA + "% na " + target + "%." +
+    (breaks ? " Podwyżka kończy porozumienie taryfowe." : "");
+  const why = down ? "Tańszy import poprawia zaopatrzenie odbiorców A i dostęp eksporterów B. Rośnie presja konkurencyjna na producentów A." :
+    "Wyższe cło osłania producentów A, podnosi koszty zaopatrzenia i utrudnia B sprzedaż na rynku A.";
+  return action(down ? "tariffLower" : "tariffRaise", title, "Cło", down ? "ok" : "warn",
+    description, why + (breaks ? " A odstępuje od uzgodnionego pułapu taryfowego." : ""), tariffDelta(target),
+    s => { if (breaks) s.tariffDeal = null; setTariff(s, target); },
+    "Stawka mieści się w przyjętym w symulacji pułapie 10%.");
+}
+function maintainTariffOption() {
+  return action("tariffKeep", "Utrzymać obecne cło (" + state.tariffA + "%)", "Status quo", "",
+    "A pozostawia stawkę na dotychczasowym poziomie.", "Warunki dostępu wynikające z cła pozostają takie same.");
+}
+function tariffStepOptions() {
+  const choices = [];
+  if (state.tariffA > 0) choices.push(tariffOption(state.tariffA - 5, "Obniżyć cło o jeden poziom"));
+  choices.push(maintainTariffOption());
+  if (state.tariffA < state.boundA) choices.push(tariffOption(state.tariffA + 5, "Podnieść cło o jeden poziom"));
+  return choices;
+}
+function supportOption(country) {
+  if (state["support" + country]) return null;
+  const key = country.toLowerCase();
+  return action("support" + country, "Wesprzeć producentów " + country, "Wsparcie krajowe", "warn",
+    "Kraj " + country + " finansuje program dla krajowych producentów stali.",
+    "Producenci korzystają ze wsparcia, które ogranicza przestrzeń budżetową.",
+    {[key + "P"]: 1, [key + "F"]: -1}, s => { s["support" + country] = true; },
+    "Ocena programu zależy od konstrukcji i skutków wsparcia.");
+}
+function priceOption() {
+  if (state.priceCutB) return action("maintainPrice", "Utrzymać obniżone ceny", "Kontynuacja", "",
+    "B utrzymuje dotychczasową cenę eksportową.", "Wcześniejsza obniżka nadal obowiązuje.");
+  return action("priceCut", "Obniżyć ceny eksportowe", "Konkurencja cenowa", "warn",
+    "B obniża cenę stali oferowanej odbiorcom w A.", "Odbiorcy A zyskują. Producenci B poświęcają część marży, aby poprawić dostęp do rynku.",
+    {aP:-1,aC:1,bP:-1,bM:1}, s => { s.priceCutB = true; });
+}
+function restorePriceOption() {
+  return action("restorePrice", "Przywrócić wcześniejsze ceny", "Zmiana strategii", "",
+    "B cofa wcześniejszą obniżkę ceny eksportowej.", "Producenci B odzyskują część marży. Cena dla odbiorców w A rośnie.",
+    {aP:1,aC:-1,bP:1,bM:-1}, s => { s.priceCutB = false; });
+}
+function redirectOption() {
+  if (state.redirectB) return action("keepRedirect", "Utrzymać przekierowanie eksportu", "Kontynuacja", "",
+    "B nadal sprzedaje część stali na innych rynkach.", "Dotychczasowy podział sprzedaży i jego skutki utrzymują się.");
+  const restricted = state.safeguardActive || state.tariffA === state.boundA;
+  const why = (restricted ? "Sprzedaż na innych rynkach pozwala producentom B utrzymać wynik mimo ograniczeń w A." :
+    "Poszukiwanie odbiorców na nowych rynkach przejściowo obciąża producentów B.") +
+    " B traci część dostępu do A, a napięcie rośnie. " + (state.diversifiedA ? "Alternatywne dostawy chronią odbiorców A." : "Odbiorcy A mają trudniejszy dostęp do stali.");
+  return action("redirect", "Przekierować część eksportu", "Kierunek eksportu", "warn",
+    "B przenosi część sprzedaży z A na inne rynki.", why,
+    {bP:restricted ? 0 : -1,bM:-1,t:1,...(state.diversifiedA ? {} : {aC:-1})}, s => { s.redirectB = true; s.focusedB = false; });
+}
+function focusOption() {
+  const restricted = state.safeguardActive || state.tariffA === state.boundA;
+  const why = state.focusedB ? "B podtrzymuje wybraną strategię. Wskaźniki pozostają na obecnym poziomie." :
+    restricted ? "W scenariuszu koncentracja sprzedaży na chronionym rynku A obciąża producentów B. Dostęp pozostaje ograniczony." :
+    "Przy dostępniejszym rynku zamówienia z A wzmacniają producentów B. Rośnie ich zależność od tego kierunku sprzedaży.";
+  const delta = state.focusedB ? {} : {bP:restricted ? -1 : 1};
+  if (state.redirectB && !restricted) delta.bM = 1;
+  return action("focusA","Skupić się na rynku A","Strategia eksportowa","","B koncentruje działania handlowe na rynku A.",
+    why,delta,s => {s.redirectB=false;s.focusedB=true;});
+}
+function increaseShipmentsOption() {
+  return action("increaseShipments", "Zwiększyć dostawy do A", "Rozwój handlu", "ok",
+    "Eksporter B zwiększa sprzedaż stali na rynku A.", "Większa podaż pomaga odbiorcom A, a producenci A mierzą się z silniejszą konkurencją.",
+    {aP:-1,aC:1,bP:1,bM:1}, s => { s.redirectB = false; });
+}
+function diversifyOption() {
+  if (state.diversifiedA) return action("keepDiversify", "Utrzymać alternatywne dostawy", "Zaopatrzenie", "",
+    "A utrzymuje alternatywne źródła stali.", "Dodatkowe źródła nadal ograniczają skutki przekierowania eksportu przez B.");
+  return action("diversify", "Rozpocząć dywersyfikację dostaw", "Zaopatrzenie", "ok",
+    "A uruchamia zakupy u alternatywnych dostawców stali.", "Uruchomienie dostaw kosztuje budżet A. Poprawia zaopatrzenie i ogranicza skutki późniejszego przekierowania eksportu przez B.",
+    {aC:1,aF:-1}, s => { s.diversifiedA = true; });
+}
+function safeguardOption() {
+  return action("safeguard", "Zastosować czasowy środek ochronny", "Ochrona rynku", "warn",
+    "A wprowadza czasowe ograniczenie importu stali. Bazowa stawka cła pozostaje na poziomie " + state.tariffA + "%.",
+    "Ochrona pomaga producentom A, podnosi koszt zaopatrzenia i ogranicza sprzedaż B.",
+    {aP:1,aC:-1,bP:-1,bM:-1,t:1}, s => { s.safeguardActive = true; s.closedSafeguard = false; s.review = null; },
+    "W tej rundzie scenariusz zakłada spełnienie przesłanek zastosowania środka.");
+}
+function removeSafeguardOption() {
+  const agreed = state.review && !state.review.done;
+  return action("removeSafeguard", agreed ? "Wykonać uzgodniony przegląd i wycofać środek" : "Wycofać środek ochronny po przeglądzie",
+    "Przegląd środka", "ok", "A kończy czasowe ograniczenie importu. Bazowa stawka cła pozostaje na poziomie " + state.tariffA + "%.",
+    "Odbiorcy A i eksporterzy B odzyskują część korzyści z handlu. Ochrona producentów A słabnie.",
+    {aP:-1,aC:1,bP:1,bM:1,t:-1}, s => { s.safeguardActive = false; if (s.review) s.review.done = true; });
+}
+function monitoringOption(requester) {
+  const recipient = other(requester);
+  return action("requestInfo", "Poprosić kraj " + recipient + " o informacje o wsparciu", "Wniosek informacyjny", "",
+    "Kraj " + requester + " prosi o wyjaśnienie zasad wsparcia producentów " + recipient + ".",
+    "Adresat otrzyma osobny ruch na odpowiedź.", {}, s => { s.pendingInfoRequest = recipient; });
+}
+function respondInfoOptions() {
+  const clear = s => { s.pendingInfoRequest = null; };
+  return [
+    action("provideInfo","Przekazać informacje o programie wsparcia","Odpowiedź","ok","Przedstawić partnerowi zasady finansowania programu.","Partner otrzymuje informacje o programie.",{},clear),
+    action("explainInfo","Wyjaśnić zakres wsparcia","Odpowiedź","","Wyjaśnić, jakich producentów obejmuje program.","Partner poznaje zakres wsparcia.",{},clear),
+    action("refuseInfo","Odmówić przekazania informacji","Odmowa","warn","Odmówić udostępnienia danych o programie.","Odmowa zwiększa nieufność między partnerami.",{t:1},clear)
+  ];
+}
+
+const offerTitles = {
+  supply: "Zaproponować stabilną umowę dostaw",
+  phaseDown: "Zaproponować stopniowe obniżenie cła",
+  review: "Zaproponować przegląd środka ochronnego",
+  settlement: "Zaproponować formalne zakończenie sprawy WTO"
+};
+function termsText(o) {
+  switch (o.kind) {
+    case "supply": return o.countered ?
+      "Jedna partia o ograniczonej wielkości. B wybiera ruch handlowy, w którym ją dostarczy." :
+      "Jedna pełna partia stali. B wybiera ruch handlowy, w którym ją dostarczy.";
+    case "phaseDown": return "A obniża cło do " + o.target + "% i zobowiązuje się utrzymać je na tym lub niższym poziomie. " +
+      (o.countered ? "Wdrożenie przypada na najbliższy dostępny ruch handlowy A po akceptacji." : "Obniżka wchodzi w życie przy akceptacji.");
+    case "review": return o.countered ? "Po przyjęciu umowy A przeprowadzi przegląd i wycofa środek w pierwszym dostępnym ruchu handlowym od rundy R" + (o.dueStage + 1) + "." :
+      "A przeprowadzi przegląd i wycofa środek w najbliższym dostępnym ruchu handlowym po akceptacji.";
+    case "settlement": return "Strony zamykają sprawę WTO. Przedmiot sprawy to " + measureName(state.caseMeasure) + ". " +
+      (o.countered ? "Zakres ugody obejmuje wyłącznie kwestionowany środek. Odrębne umowy zachowują własne warunki." :
+      "W ugodzie strony potwierdzają także dotychczasowe uzgodnienia handlowe.");
+  }
+}
+function canOffer(kind) {
+  if (kind === "supply") return !state.supply;
+  if (kind === "review") return state.safeguardActive && !state.review;
+  if (kind === "phaseDown") return state.tariffA > 0 && !state.tariffDeal?.pending;
+  return state.caseStage !== "none" && Boolean(state.supply || state.tariffDeal || state.review ||
+    (state.caseMeasure === "safeguard" && !state.safeguardActive) ||
+    (state.caseMeasure === "tariff" && state.tariffA === 0));
+}
+function proposal(kind, from) {
+  if (!canOffer(kind)) return null;
+  const offer = {kind, from, countered:false};
+  if (kind === "phaseDown") offer.target = state.tariffA - 5;
+  return action("offer-" + kind, offerTitles[kind], "Oferta", "ok", termsText(offer),
+    "Oferta czeka na decyzję kraju " + other(from) + ".", {}, s => { s.offer = offer; });
+}
+function closeCase(s, outcome) {
+  if (s.caseMeasure === "safeguard") s.closedSafeguard = true;
+  else s.closedTariff = s.tariffA;
+  s.caseOutcome = outcome + " Przedmiot sprawy: " + measureName(s.caseMeasure) + ".";
+  s.caseStage = "none"; s.caseMeasure = null; s.caseRounds = 0; s.panelStep = 0;
+  s.resumeInvited = false; s.panelPosition = "";
+}
+function offerResponses(country) {
+  const o = state.offer;
+  const delta = o.kind === "phaseDown" && !o.countered ? {...tariffDelta(o.target), t:-1} : {t:-1};
+  const accept = action("acceptOffer", "Przyjąć ofertę kraju " + o.from, "Akceptacja", "ok", termsText(o),
+    "Obie strony przyjęły warunki. " + termsText(o), delta, s => {
+      s.offer = null;
+      switch (o.kind) {
+        case "supply": s.supply = {limited:o.countered, done:false}; break;
+        case "phaseDown":
+          s.tariffDeal = {target:o.target, pending:o.countered && s.tariffA > o.target};
+          if (!o.countered) setTariff(s, o.target);
+          break;
+        case "review": s.review = {dueStage:o.countered ? o.dueStage : stage, done:false}; break;
+        case "settlement": closeCase(s, o.countered ? "Sprawę zamknięto ugodą ograniczoną do środka." :
+          "Sprawę zamknięto ugodą potwierdzającą uzgodnienia handlowe."); break;
+      }
+    });
+  const result = [accept];
+  if (!o.countered && !(o.kind === "review" && stage === 5)) {
+    const counter = {...o, from:country, countered:true};
+    if (o.kind === "review") counter.dueStage = stage + 1;
+    result.push(action("counterOffer", "Zaproponować zmianę warunków", "Kontrpropozycja", "warn",
+      termsText(counter), "Partner otrzyma zmienione warunki do akceptacji.", {}, s => { s.offer = counter; }));
+  }
+  result.push(action("rejectOffer","Odrzucić ofertę","Odrzucenie","risk",termsText(o),
+    "Odrzucenie kończy tę propozycję i zwiększa napięcie.", {t:1}, s => { s.offer = null; }));
+  return result;
+}
+function endDeal(kind) {
+  const subject = {supply:"umowy dostaw",tariffDeal:"porozumienia taryfowego",review:"uzgodnionego przeglądu"}[kind];
+  return action("cancel-" + kind, "Odstąpić od " + subject, "Odstąpienie", "risk",
+    "Kraj odstępuje od " + subject + ". Pozostałe zobowiązania zachowują moc.",
+    "Partner traci gwarancję wykonania tego zobowiązania. Napięcie wzrasta.", {t:1}, s => { s[kind] = null; });
+}
+function dueOptions(country) {
+  if (country !== "A") return [];
+  const choices = [];
+  if (state.tariffDeal?.pending) {
+    const target = state.tariffDeal.target;
+    choices.push(action("deliverTariff","Wykonać uzgodnioną obniżkę cła do " + target + "%","Realizacja umowy","ok",
+      "A wdraża przyjęty pułap taryfowy.", "Niższa stawka poprawia dostęp B i zaopatrzenie odbiorców A.", tariffDelta(target), s => { setTariff(s, target); }), endDeal("tariffDeal"));
+  }
+  if (state.review && !state.review.done && state.review.dueStage <= stage) choices.push(removeSafeguardOption(), endDeal("review"));
+  return choices;
+}
+function supplyDelivery() {
+  const limited = state.supply.limited;
+  return action("deliverSupply","Zrealizować uzgodnione dostawy","Realizacja umowy","ok",
+    limited ? "B dostarcza jedną uzgodnioną partię o ograniczonej wielkości." : "B dostarcza pełną uzgodnioną partię stali.",
+    limited ? "B potwierdza dostęp do rynku. Mniejsza partia nie wystarcza do poprawy wskaźnika zaopatrzenia A." :
+      "Większa podaż poprawia zaopatrzenie A. Eksporterzy B umacniają dostęp do rynku.",
+    {aC:limited ? 0 : 1,bM:1,t:-1}, s => { s.supply.done = true; });
+}
+function hasOpenSupply() { return state.supply && !state.supply.done; }
+function dealStatus() {
+  const parts = [];
+  if (state.supply) parts.push("Dostawa " + (state.supply.limited ? "ograniczona" : "pełna") + (state.supply.done ? " — wykonana." : " — czeka na realizację przez B."));
+  if (state.tariffDeal) parts.push("Uzgodniony pułap cła " + state.tariffDeal.target + "%" +
+    (state.tariffDeal.pending ? " — czeka na wdrożenie przez A." : " — wdrożony."));
+  if (state.review) parts.push(state.review.done ? "Uzgodniony przegląd wykonano i wycofano środek." :
+    "Przegląd i wycofanie środka czekają na ruch handlowy A od R" + (state.review.dueStage + 1) + ".");
+  return parts.length ? parts.join(" ") : "Brak uzgodnień handlowych.";
+}
+function startConsultOption(measure = "tariff") {
+  if (state.caseStage !== "none") return null;
+  if (measure === "tariff" ? state.tariffA === 0 || state.closedTariff === state.tariffA :
+      !state.safeguardActive || state.closedSafeguard) return null;
+  const title = measure === "safeguard" ? "Zwrócić się o konsultacje w sprawie środka ochronnego" : "Zwrócić się o konsultacje WTO";
+  return action("request-" + measure, title, "Konsultacje WTO", "warn",
+    "B składa wniosek. Kwestionowany środek to " + measureName(measure) + ".",
+    "A otrzyma ruch na odpowiedź. Sam wniosek nie zmienia napięcia ani zasad handlu.", {}, s => {
+      s.caseStage = "requested"; s.caseMeasure = measure; s.caseRounds = 0; s.panelStep = 0; s.caseOutcome = "";
+    });
+}
+function withdrawCaseOption() {
+  return action("withdrawCase","Wycofać wniosek WTO","Wycofanie","ok","B zamyka sprawę dotyczącą środka: " + measureName(state.caseMeasure) + ".",
+    "B wycofuje wniosek. Warunki dostaw, cło i odrębne uzgodnienia zachowują moc.",{t:-1},s => closeCase(s,"B wycofało wniosek."));
+}
+function respondConsult() {
+  const resume = state.caseStage === "refused";
+  return [
+    action(resume ? "resumeConsult" : "joinConsult",resume ? "Wznowić konsultacje" : "Uczestniczyć w konsultacjach","Rozmowy","ok",
+      "A podejmuje rozmowy z B w sprawie: " + measureName(state.caseMeasure) + ".",
+      "Rozmowy są otwarte. Oba kraje mogą przedstawić warunki rozwiązania sporu.",{},s => {s.caseStage="talks";s.caseRounds=1;s.resumeInvited=false;}),
+    action("refuseConsult",resume ? "Podtrzymać odmowę rozmów" : "Odmówić rozmów","Odmowa","warn",
+      "A odmawia rozmów w tej sprawie.", "Po upływie terminu przyjętego w scenariuszu B wybierze dalszy krok.",resume ? {} : {t:1},s => {s.caseStage="refused";s.resumeInvited=false;})
+  ];
+}
+function panelRequest() {
+  return action("panelRequest","Wnioskować o ustanowienie panelu","Etap panelowy","warn",
+    "B wnosi o ustanowienie panelu w sprawie: " + measureName(state.caseMeasure) + ".",
+    "A przedstawi stanowisko. Symulacja kończy procedurę przed wydaniem orzeczenia.",{},s => {s.caseStage="panel";s.panelStep=1;});
+}
+function disputedAdjustment() {
+  if (state.caseMeasure === "safeguard") return state.safeguardActive && (!state.review || state.review.dueStage <= stage) ? removeSafeguardOption() : null;
+  return state.tariffA > 0 ? tariffOption(state.tariffA - 5, "Dobrowolnie obniżyć cło do " + (state.tariffA - 5) + "%") : null;
+}
+function consultationOptions(country) {
+  const isB = country === "B";
+  if (state.caseStage === "requested" || (state.caseStage === "refused" && !isB)) return respondConsult();
+  const offer = state.caseMeasure === "safeguard" ? proposal("review",country) : proposal("phaseDown",country);
+  if (state.caseStage === "refused") return [panelRequest(), action("inviteConsult","Zaproponować wznowienie konsultacji","Rozmowy","ok",
+    "B zaprasza A do powrotu do rozmów.", "A zdecyduje, czy wznowić konsultacje.", {}, s => {s.resumeInvited=true;}), offer, withdrawCaseOption()];
+  const choices = [action("continueConsult",isB ? "Kontynuować konsultacje i przedstawić stanowisko" : "Kontynuować udział w konsultacjach",
+    "Rozmowy","", "Kraj " + country + " przedstawia stanowisko w sprawie: " + measureName(state.caseMeasure) + ".",
+    "Po kolejnych bezskutecznych rozmowach B może przejść do następnego etapu.",{},s => {s.caseRounds=2;}),offer];
+  if (isB) {
+    if (state.caseRounds >= 2) choices.push(panelRequest());
+    choices.push(withdrawCaseOption());
+  } else choices.push(disputedAdjustment(), action("refuseConsult","Odmówić dalszych rozmów","Odmowa","warn",
+    "A przerywa udział w konsultacjach.","B może zaproponować wznowienie, wycofać wniosek lub przejść do panelu.",{t:1},s => {s.caseStage="refused";s.resumeInvited=false;}));
+  return choices;
+}
+function panelOptions() {
+  if (state.panelStep === 2) return [
+    action("keepPanel","Podtrzymać wniosek o panel","Decyzja B","warn","B podtrzymuje wniosek po stanowisku A.","Teraz A może zmienić środek lub utrzymać swoje stanowisko.",{},s => {s.panelStep=3;}),withdrawCaseOption()];
+  const first = state.panelStep === 1;
+  const next = first ? 2 : 4;
+  const options = [action(first ? "defendPanel" : "keepPanelPosition",first ? "Przedstawić obronę zastosowanego środka" : "Podtrzymać stanowisko A",
+    "Stanowisko A","warn","A przedstawia stanowisko bez zmiany warunków handlu. Przedmiot sprawy: " + measureName(state.caseMeasure) + ".",
+    first ? "B zdecyduje, czy podtrzymać wniosek." : "Sekwencja odpowiedzi dobiegła końca. Sprawa pozostaje otwarta.",{},s => {s.panelStep=next;s.panelPosition=first ? "A przedstawiło obronę zastosowanego środka." : "A podtrzymało wcześniejsze stanowisko.";})];
+  const adjust = disputedAdjustment();
+  if (adjust) {
+    const apply = adjust.apply;
+    options.push({...adjust, why:adjust.why + " Zmiana środka pozostawia formalną sprawę otwartą.",
+      apply:s => {apply(s);s.panelStep=next;s.panelPosition=state.caseMeasure === "safeguard" ? "A wycofało czasowy środek ochronny." : "A obniżyło cło do " + s.tariffA + "%.";}});
+  }
+  return options;
+}
+function wtoStatus() {
+  if (state.caseStage === "none") return state.caseOutcome || "Brak aktywnej sprawy.";
+  const subject = "Przedmiot sprawy: " + measureName(state.caseMeasure) + ". ";
+  if (state.caseStage === "requested") return subject + "B złożyło wniosek. Oczekiwana jest odpowiedź A.";
+  if (state.caseStage === "refused" && state.resumeInvited) return subject + "B zaproponowało wznowienie rozmów po odmowie. Odpowiedź należy do A.";
+  if (state.caseStage === "refused") return subject + "A odmówiło rozmów. B może zdecydować o dalszej procedurze, a A może zgodzić się na wznowienie.";
+  if (state.caseStage === "talks") return subject + "Trwają konsultacje. " + (state.caseRounds >= 2 ? "Po kolejnych bezskutecznych rozmowach B może wnioskować o panel." : "Strony mogą przedstawić stanowiska lub negocjować rozwiązanie.");
+  return subject + ["","B wniosło o panel. Kolejne stanowisko należy do A.",state.panelPosition + " B może podtrzymać lub wycofać wniosek.",
+    "B podtrzymało wniosek. Kolejny ruch proceduralny należy do A.",state.panelPosition + " Wniosek pozostaje otwarty bez orzeczenia. B może go wycofać."][state.panelStep];
+}
+
+function redirectResponses() {
+  const negotiate = state.tariffA > 0 ?
+    tariffOption(state.tariffA - 5, "Obniżyć cło, by zachęcić B do powrotu") : proposal("supply","A");
+  return [negotiate, diversifyOption(), maintainTariffOption()];
+}
+function replyA(last, ri) {
+  if (last === "redirect" || last === "keepRedirect") return redirectResponses();
+  if (last === "supportB") return [monitoringOption("A"), supportOption("A"), maintainTariffOption()];
+  if (["priceCut","restorePrice","maintainPrice"].includes(last)) return [...tariffStepOptions(), supportOption("A")];
+  if (last === "increaseShipments" || last === "deliverSupply") {
+    const choices = [maintainTariffOption(), supportOption("A")];
+    if (state.tariffA > 0) choices.push(tariffOption(state.tariffA - 5, "Obniżyć cło o jeden poziom"));
+    if (state.supportA && state.tariffA < state.boundA) choices.push(tariffOption(state.tariffA + 5, "Podnieść cło o jeden poziom"));
+    return choices;
+  }
+  if (ri === 3) {
+    const monitor = action("monitorMarket",state.safeguardActive ? "Monitorować skutki środka" : "Monitorować rynek bez nowego ograniczenia",
+      "Monitoring","",state.importDataSubmitted ? "A uwzględnia dane przekazane przez B i obserwuje rynek." : "A obserwuje import i zaopatrzenie odbiorców.",
+      "Obecne warunki handlu pozostają w mocy.");
+    return [state.safeguardActive ? removeSafeguardOption() : safeguardOption(),monitor,supportOption("A")];
+  }
+  return tariffStepOptions();
+}
+function replyB(last) {
+  if (last === "supportA") return [priceOption(),monitoringOption("B"),redirectOption()];
+  if (last === "tariffRaise" || state.tariffA >= 10) return [priceOption(),startConsultOption(),redirectOption()];
+  if (last === "tariffLower" || last === "deliverTariff") return [increaseShipmentsOption(),proposal("supply","B"),
+    action("keepShipments","Utrzymać dotychczasową skalę dostaw","Status quo","","B utrzymuje wielkość dostaw do A.","Bieżąca skala wymiany utrzymuje się.")];
+  return [priceOption(),proposal("supply","B"),redirectOption()];
+}
+function marketOptions(ri, country, last) {
+  if (ri === 0 && stageMoves === 0) return [maintainTariffOption(),tariffOption(0,"Obniżyć cło do 0%"),
+    tariffOption(10,"Podnieść cło do pułapu 10%"),supportOption("A")];
+  if (ri === 1 && stageMoves === 0 && country === "B") {
+    if (state.priceCutB) return [priceOption(),restorePriceOption(),proposal("supply","B")];
+    if (state.tariffA >= 10) return [priceOption(),startConsultOption(),redirectOption()];
+    return state.tariffA > 0 ? [priceOption(),proposal("phaseDown","B"),supportOption("B")] :
+      [increaseShipmentsOption(),proposal("supply","B"),supportOption("B")];
+  }
+  if (ri === 2 && stageMoves === 0 && country === "A") return [...tariffStepOptions(),supportOption("A")];
+  if (ri === 3 && stageMoves === 0 && country === "B") {
+    if (last === "supportA") return [monitoringOption("B"),priceOption(),state.priceCutB ? restorePriceOption() : proposal("supply","B"),redirectOption()];
+    return [action("dataSubmitted","Przekazać dane o wzroście importu","Dane","",
+      "B przedstawia A dane o wielkości importu stali.","A może wykorzystać dane przy decyzji o ochronie rynku.",{},s => {s.importDataSubmitted=true;}),
+      startConsultOption(),proposal("supply","B"),redirectOption()];
+  }
+  if (ri === 4 && country === "A") return [proposal("phaseDown","A"),
+    state.tariffA > 0 ? tariffOption(state.tariffA - 5,"Jednostronnie obniżyć cło") : null,maintainTariffOption()];
+  if (ri === 4 && country === "B") return ["tariffLower","tariffRaise","deliverTariff"].includes(last) ?
+    replyB(last) : [proposal("supply","B"),priceOption(),redirectOption()];
+  if (ri === 5 && country === "B") return [proposal("supply","B"),redirectOption(),focusOption()];
+  if (ri === 5 && country === "A") return [...tariffStepOptions(),supportOption("A"),
+    hasOpenSupply() ? endDeal("supply") : null, state.tariffDeal ? endDeal("tariffDeal") : null];
+  return country === "A" ? replyA(last,ri) : replyB(last);
+}
+function getOptions(ri, country, last) {
+  // Replies travel with the recipient when a new round starts.
+  if (state.offer) return offerResponses(country);
+  if (state.pendingInfoRequest) return respondInfoOptions();
+  if (state.caseStage === "requested" || (state.caseStage === "refused" && country === "A")) return respondConsult();
+  if (state.caseStage === "panel" && state.panelStep < 4) return panelOptions();
+  if (state.caseStage === "refused" && country === "B") return [...consultationOptions(country),proposal("settlement",country)].filter(Boolean);
+  const due = dueOptions(country);
+  if (due.length) return due;
+  const consultations = state.caseStage === "talks" || state.caseStage === "refused";
+  const choices = consultations ? consultationOptions(country) : marketOptions(ri,country,last);
+  if (country === "B") {
+    if (hasOpenSupply()) choices.unshift(supplyDelivery());
+    if (state.safeguardActive) choices.push(proposal("review","B"),startConsultOption("safeguard"));
+    if (state.caseStage === "panel") choices.push(withdrawCaseOption());
+  } else if (state.safeguardActive && !state.review) choices.push(removeSafeguardOption());
+  if (state.caseStage !== "none") choices.push(proposal("settlement",country));
+  const distinct = new Map();
+  for (const choice of choices) if (choice && !(choice.id === "removeSafeguard" && state.review && state.review.dueStage > ri) && !distinct.has(choice.id)) distinct.set(choice.id,choice);
+  return [...distinct.values()];
+}
+function nextActor(country, kind, fallback) {
+  if (state.offer) return other(state.offer.from);
+  if (state.pendingInfoRequest) return state.pendingInfoRequest;
+  if (state.caseStage === "requested" || kind === "inviteConsult") return "A";
+  if (kind === "refuseConsult" || kind === "joinConsult" || kind === "resumeConsult") return "B";
+  if (state.caseStage === "panel" && state.panelStep < 4) return state.panelStep === 2 ? "B" : "A";
+  if (kind === "safeguard") return "B";
+  if (state.caseStage === "talks" || state.caseStage === "refused") return other(country);
+  return fallback;
+}
+function planTransition(kind, country) {
+  const moves = stageMoves + 1;
+  let minMoves = stage <= 3 ? 3 : 2;
+  const maxMoves = stage === 3 || stage === 4 ? 6 : 5;
+  if ((stage === 3 || stage === 4) && ["requested","talks","refused"].includes(state.caseStage)) minMoves = 4;
+  const extend = state.offer || state.pendingInfoRequest || (stage === 3 && kind === "safeguard");
+  if (moves < minMoves || (extend && moves < maxMoves))
+    return {stage, actor:nextActor(country,kind,other(country)), stageMoves:moves};
+  const next = stage + 1;
+  if (next === rounds.length) return {stage:next,actor:null,stageMoves:0};
+  const fallback = next >= 4 ? other(country) : rounds[next].first;
+  return {stage:next,actor:nextActor(country,kind,fallback),stageMoves:0};
+}
+function applyDecision(o, country) {
+  const effects = [];
+  for (const [key, delta] of Object.entries(o.delta)) {
+    const before = state[key], after = cap(before + delta);
+    state[key] = after;
+    if (before !== after) effects.push({key,before,after,delta:after-before});
+  }
+  o.apply(state);
+  return {round:"R"+(stage+1),country,title:o.title,type:o.id,desc:o.desc,why:o.why,legal:o.legal,effects,
+    short:effects.map(c=>labels[c.key]+" "+c.before+"→"+c.after).join(", ") || "bez natychmiastowej zmiany wskaźników"};
+}
+function start() {
+  state=fresh(); stage=0; actor="A"; stageMoves=0; log=[]; pendingTransition=null; offeredChoices=[];
+  document.getElementById("start").classList.add("hidden");
+  document.getElementById("end").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+  window.scrollTo({top:0}); render();
+}
+
+function renderStats(){
+ const palette=["#c62828","#ef6c00","#f9a825","#8bc34a","#2e7d32"],color=v=>palette[Math.max(1,Math.min(5,v))-1];
+ const group=who=>{let vals=who==="A"?[["Producenci",state.aP],["Warunki zaopatrzenia odbiorców",state.aC],["Przestrzeń budżetowa",state.aF]]:[["Producenci",state.bP],["Przestrzeń budżetowa",state.bF],["Dostęp B do rynku A",state.bM]];return '<div class="country-stats"><div class="stat-head"><b>Kraj '+who+'</b><span class="small muted">'+(who==="A"?"duży importer":"mniejszy eksporter")+'</span></div>'+vals.map(v=>'<div class="stat"><div>'+v[0]+'<div class="bar"><div class="fill" style="width:'+(v[1]*20)+'%;background:'+color(v[1])+'"></div></div></div><div class="value">'+v[1]+'/5</div></div>').join("")+'</div>'};
+ document.getElementById("stats").innerHTML=group("A")+group("B")+'<div class="small muted">Skala wskaźników: 1 — czerwony (najgorzej), 5 — zielony (najlepiej).</div>';
+ document.getElementById("tensionBox").innerHTML='<div class="tension-head"><span>Napięcie · poziom '+state.t+'/5</span><span>'+tensionNames[state.t]+'</span></div><div class="bar"><div class="fill" style="width:'+(state.t*20)+'%;background:'+color(6-state.t)+'"></div></div><div class="small muted" style="margin-top:5px">Kolor napięcia działa odwrotnie: wyższe napięcie jest gorsze. Konsultacje WTO same nie podnoszą napięcia.</div>';
+}
+function renderLog(target){let el=document.getElementById(target||"log");if(!log.length){el.innerHTML='<p class="small muted">Wybory pojawią się tutaj po rozpoczęciu gry.</p>';return}el.innerHTML=log.map(x=>'<div class="log-item"><b>'+x.round+' · Kraj '+x.country+'</b>'+x.title+'<br><span class="muted">'+x.short+'</span></div>').join("")}
+function renderHandoff(current){
+ const el=document.getElementById("handoff"),last=log.length?log[log.length-1]:null;
+ const phone=!last?"Kraj A rozpoczyna grę":last.country===current?"Telefon zostaje u kraju "+current:"Przekaż telefon: "+last.country+" → "+current;
+ if(!last){el.className="handoff handoff-start";el.innerHTML='<div class="phone-state">'+phone+'</div><div class="handoff-title">Punkt wyjścia</div><strong>A jest dużym importerem stali, B — mniejszym eksporterem.</strong><p>A stosuje fikcyjną stawkę bazową 5% przy pułapie symulacyjnym 10%. To nie są rzeczywiste zobowiązania taryfowe. Producenci w A domagają się ochrony; B zależy na dostępie do rynku A.</p>';return}
+ const prefix=current.toLowerCase(),own=last.effects.filter(c=>c.key.startsWith(prefix)),other=last.effects.filter(c=>!c.key.startsWith(prefix));
+ const show=arr=>arr.length?'<ul>'+arr.map(c=>'<li>'+labels[c.key]+': <b>'+c.before+' → '+c.after+'</b></li>').join("")+'</ul>':'<div class="muted">Brak bezpośredniej zmiany wskaźników.</div>';
+ const prompt=last.country!==current?'Kraj '+current+' — jak odpowiesz na decyzję kraju '+last.country+'?':'Kraj '+current+' — kontynuujesz decyzje po poprzednim ruchu.';
+ el.className="handoff";el.innerHTML='<div class="phone-state">'+phone+'</div><div class="handoff-title">Ostatnia decyzja i jej skutki</div><strong>Kraj '+last.country+' zdecydował: '+last.title+'</strong><p>'+last.desc+'</p><p>'+last.why+'</p><div class="handoff-grid"><div class="handoff-box"><b>Zmiany w kraju '+current+'</b>'+show(own)+'</div><div class="handoff-box"><b>Zmiany w drugim kraju i napięcie</b>'+show(other)+'</div></div><p><b>'+prompt+'</b></p>'+(last.legal?'<p><b>Status WTO:</b> '+last.legal+'</p>':'')
+}
+
+
+function policyLines() {
+  const policies = "Cło A " + state.tariffA + "% przy pułapie " + state.boundA + "%. Środek ochronny " +
+    (state.safeguardActive ? "aktywny." : "nieaktywny.");
+  const markets = "Wsparcie producentów A " + (state.supportA ? "aktywne" : "nieaktywne") +
+    ", B " + (state.supportB ? "aktywne" : "nieaktywne") + ". Alternatywne dostawy A " +
+    (state.diversifiedA ? "uruchomione" : "nieuruchomione") + ". Ceny eksportowe B " +
+    (state.priceCutB ? "obniżone" : "bazowe") + ". " + (state.redirectB ? "B kieruje część eksportu na inne rynki." : "B kieruje eksport na rynek A.");
+  const lines = [policies,markets,dealStatus(),"WTO · " + wtoStatus()];
+  if (state.offer) lines.push("Otwarta oferta kraju " + state.offer.from + ". " + termsText(state.offer) + " Odpowiada kraj " + other(state.offer.from) + ".");
+  if (state.pendingInfoRequest) lines.push("Na prośbę o informacje o wsparciu odpowiada kraj " + state.pendingInfoRequest + ".");
+  return lines;
+}
+function render() {
+  if (stage === rounds.length) { finish(); return; }
+  const r = rounds[stage], last = log.at(-1), prev = last?.country;
+  document.getElementById("roundEyebrow").textContent = "Etap " + (stage+1) + " z 6 · ruch " + (stageMoves+1);
+  document.getElementById("roundLabel").textContent = r.title;
+  document.getElementById("progress").innerHTML = rounds.map((_,i)=>'<span class="'+(i<stage?"done":i===stage?"active":"")+'"></span>').join("");
+  let eventText = r.event;
+  if (stage === 3 && last?.type === "supportA" && actor === "B")
+    eventText += " A właśnie uruchomiło wsparcie. B może uwzględnić tę decyzję w swojej odpowiedzi.";
+  if (stage === 3 && state.importDataSubmitted) eventText += " B przekazało dane o imporcie do oceny przez A.";
+  document.getElementById("event").innerHTML = "<strong>"+r.title+"</strong>"+eventText;
+  document.getElementById("policyState").innerHTML = "<b>Stan gry</b><br>"+policyLines().join("<br>");
+  renderHandoff(actor);
+  document.getElementById("turn").textContent = "Teraz decyduje kraj " + actor + (actor==="A"?" · duży importer":" · mniejszy eksporter");
+  document.getElementById("turnNote").textContent = !prev?"Kraj A rozpoczyna grę.":prev===actor?"Telefon zostaje u kraju "+actor+".":"Przekaż telefon: "+prev+" → "+actor+".";
+  document.getElementById("question").textContent = !prev?"Kraj A — wybierz początkową reakcję.":prev===actor?"Kraj "+actor+" — podejmij kolejną decyzję.":"Kraj "+actor+" — jak odpowiesz na decyzję partnera?";
+  document.getElementById("legalNote").textContent = state.caseStage === "none" ?
+    "Stawki 5% i 10% są fikcyjnymi parametrami scenariusza. Model pomija fiskalny efekt zmian cła." :
+    "W scenariuszu przyjęto uproszczone terminy: odpowiedź do 10 dni, rozpoczęcie konsultacji do 30 dni, a po bezskutecznych konsultacjach panel co do zasady po 60 dniach lub wcześniej za zgodą stron. Liczba kliknięć nie odpowiada liczbie dni.";
+  document.getElementById("choices").classList.remove("hidden");
+  document.getElementById("feedback").classList.add("hidden");
+  document.getElementById("continueBtn").classList.add("hidden");
+  renderStats(); renderLog();
+  offeredChoices = getOptions(stage,actor,last?.type);
+  document.getElementById("choices").innerHTML = offeredChoices.map(o=>'<button class="choice" data-action="'+o.id+'"><span class="tag '+o.type+'">'+o.tag+'</span><strong>'+o.title+'</strong><span class="desc">'+o.desc+'</span></button>').join("");
+  document.querySelectorAll(".choice").forEach((btn,i)=>{
+    const choice = offeredChoices[i];
+    btn.addEventListener("click",()=>choose(choice));
+  });
+}
+function choose(choice) {
+  if (pendingTransition || !offeredChoices.includes(choice)) return;
+  offeredChoices = [];
+  const entry = applyDecision(choice,actor);
+  log.push(entry);
+  pendingTransition = planTransition(choice.id,actor);
+  document.getElementById("choices").classList.add("hidden");
+  const list = entry.effects.map(c=>"<li><b>"+labels[c.key]+": "+c.before+" → "+c.after+"</b> ("+(c.delta>0?"+":"")+c.delta+")</li>").join("") || "<li>Wskaźniki bez natychmiastowej zmiany.</li>";
+  document.getElementById("feedback").innerHTML = "<h3>"+entry.title+"</h3><p>"+entry.why+"</p><ul>"+list+"</ul>"+(entry.legal?"<p class='small'>"+entry.legal+"</p>":"");
+  document.getElementById("feedback").classList.remove("hidden");
+  document.getElementById("policyState").innerHTML = "<b>Stan gry</b><br>"+policyLines().join("<br>");
+  const button = document.getElementById("continueBtn");
+  button.classList.remove("hidden");
+  button.textContent = pendingTransition.stage === rounds.length ? "Zobacz podsumowanie" :
+    pendingTransition.stage === stage ? "Następny ruch: kraj "+pendingTransition.actor : "Przejdź do kolejnego wydarzenia";
+  button.onclick = () => {
+    if (!pendingTransition) return;
+    ({stage,actor,stageMoves} = pendingTransition);
+    pendingTransition = null; window.scrollTo({top:0,behavior:"smooth"}); render();
+  };
+  renderStats(); renderLog();
+}
+function finish() {
+  document.getElementById("game").classList.add("hidden");
+  document.getElementById("end").classList.remove("hidden");
+  const headline = "Napięcie handlowe wynosi "+state.t+"/5 ("+tensionNames[state.t].toLowerCase()+").";
+  const ending = document.getElementById("endingText");
+  ending.style.whiteSpace = "pre-line";
+  ending.textContent = [headline,...policyLines()].join("\n");
+  const stats = country => {
+    const prefix=country.toLowerCase();
+    const keys=Object.keys(labels).filter(k=>k.startsWith(prefix));
+    return '<div class="endcard"><b>Kraj '+country+'</b><div class="small">'+keys.map(k=>labels[k]+" "+state[k]+"/5").join("<br>")+"</div></div>";
+  };
+  document.getElementById("endStats").innerHTML = stats("A")+stats("B");
+  document.getElementById("debrief").textContent = "Która decyzja poprawiła sytuację jednej grupy kosztem drugiej? Co uzgodniono i co wykonano przed końcem gry? Jaką odpowiedź mógłby teraz zaproponować partner?";
+  renderLog("endLog");
+}
+function historyText() {
+  const lines = ["SYMULACJA POLITYKI HANDLOWEJ — SCENARIUSZ STALOWY · PROTOTYP 12",
+    "Przygotowała: Aleksandra Nacewska-Twardowska","Uniwersytet Łódzki · Katedra Biznesu i Handlu Międzynarodowego · Instytut Gospodarki Międzynarodowej",
+    "9 grudnia 2026 r.","","PODSUMOWANIE",...policyLines(),"","KOŃCOWE WSKAŹNIKI"];
+  for (const [k,name] of Object.entries(labels)) lines.push(name+": "+state[k]+"/5");
+  lines.push("","HISTORIA DECYZJI");
+  log.forEach((entry,i)=>{
+    lines.push((i+1)+". "+entry.round+" · "+rounds[Number(entry.round.slice(1))-1].title+" · Kraj "+entry.country+" — "+entry.title,
+      entry.desc,entry.why,"Zmiany wskaźników: "+entry.short);
+    if (entry.legal) lines.push(entry.legal);
+    lines.push("");
+  });
+  return lines.join("\r\n");
+}
+function downloadHistory() {
+  const blob = new Blob(["\uFEFF"+historyText()],{type:"text/plain;charset=utf-8"});
+  const url=URL.createObjectURL(blob), a=document.createElement("a");
+  a.href=url; a.download="symulacja_stalowa_historia_v12.txt";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+
+document.getElementById("startBtn").addEventListener("click",start);
+document.getElementById("restartBtn").addEventListener("click",()=>{document.getElementById("end").classList.add("hidden");document.getElementById("start").classList.remove("hidden")});
+document.getElementById("downloadBtn").addEventListener("click",downloadHistory);
+renderStats();
+</script>
+</body>
+</html>
+
